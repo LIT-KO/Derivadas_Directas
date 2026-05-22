@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>∂ Derivadas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #080b10;
+  --surface: #0f1318;
+  --surface2: #161c24;
+  --border: rgba(255,255,255,0.07);
+  --accent: #00e5c0;
+  --accent2: #ff6b6b;
+  --text: #e8edf5;
+  --muted: #5a6478;
+  --glow: 0 0 40px rgba(0,229,192,0.15);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 60px 24px;
+  overflow-x: hidden;
+}
+
+/* Fondo animado */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 20%, rgba(0,229,192,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 90% 80%, rgba(255,107,107,0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Grid decorativo */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  width: 100%;
+  max-width: 720px;
+  position: relative;
+  z-index: 1;
+  animation: fadeUp 0.6s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* HEADER */
+.header {
+  margin-bottom: 48px;
+  animation: fadeUp 0.6s ease 0.1s both;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(0,229,192,0.08);
+  border: 1px solid rgba(0,229,192,0.2);
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%      { opacity:0.4; transform:scale(0.7); }
+}
+
+h1 {
+  font-size: clamp(42px, 7vw, 72px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+h1 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.subtitle {
+  margin-top: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+
+/* CARD */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.6s ease both;
+}
+
+.card:nth-child(2) { animation-delay: 0.15s; }
+.card:nth-child(3) { animation-delay: 0.25s; }
+.card:nth-child(4) { animation-delay: 0.35s; }
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,192,0.3), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.card:hover::before { opacity: 1; }
+
+.card-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+/* INPUT */
+.input-wrap {
+  position: relative;
+  margin-top: 4px;
+}
+
+.input-prefix {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px;
+  color: var(--accent);
+  pointer-events: none;
+  user-select: none;
+}
+
+input {
+  width: 100%;
+  padding: 18px 18px 18px 50px;
+  font-size: 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  letter-spacing: 0.02em;
+}
+
+input::placeholder {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+input:focus {
+  border-color: rgba(0,229,192,0.4);
+  box-shadow: 0 0 0 3px rgba(0,229,192,0.07);
+}
+
+/* BUTTON */
+.btn {
+  margin-top: 14px;
+  width: 100%;
+  padding: 18px;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #000;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.15);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,229,192,0.3);
+}
+
+.btn:hover::after { opacity: 1; }
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* PASOS */
+.pasos-titulo {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.paso {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  animation: slideIn 0.3s ease both;
+}
+
+@keyframes slideIn {
+  from { opacity:0; transform: translateX(-12px); }
+  to   { opacity:1; transform: translateX(0); }
+}
+
+.paso-num {
+  min-width: 28px;
+  height: 28px;
+  background: rgba(0,229,192,0.1);
+  border: 1px solid rgba(0,229,192,0.25);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.paso-body {}
+
+.paso-titulo {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.paso-desc {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* RESULTADO */
+.resultado-wrap {
+  margin-top: 16px;
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(0,229,192,0.08), rgba(0,229,192,0.03));
+  border: 1px solid rgba(0,229,192,0.25);
+  border-radius: 16px;
+  animation: appear 0.4s ease;
+}
+
+@keyframes appear {
+  from { opacity:0; transform:scale(0.97); }
+  to   { opacity:1; transform:scale(1); }
+}
+
+.resultado-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(0,229,192,0.6);
+  margin-bottom: 10px;
+}
+
+.resultado-valor {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(20px, 3.5vw, 28px);
+  font-weight: 500;
+  color: var(--accent);
+  line-height: 1.3;
+  word-break: break-all;
+}
+
+/* ERROR */
+.error-wrap {
+  padding: 20px;
+  background: rgba(255,107,107,0.06);
+  border: 1px solid rgba(255,107,107,0.2);
+  border-radius: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--accent2);
+  line-height: 1.8;
+}
+
+.error-wrap strong { display: block; margin-bottom: 8px; font-weight: 500; }
+
+/* INFO INICIAL */
+.info-inicial {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 2;
+}
+
+.info-inicial .ejemplo {
+  display: inline-block;
+  padding: 2px 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  margin: 2px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+  font-size: 12px;
+}
+
+.info-inicial .ejemplo:hover {
+  border-color: rgba(0,229,192,0.4);
+  color: var(--accent);
+}
+
+/* HISTORIAL */
+.historial-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.historial-wrap::-webkit-scrollbar { width: 4px; }
+.historial-wrap::-webkit-scrollbar-track { background: transparent; }
+.historial-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.hist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  animation: slideIn 0.3s ease;
+}
+
+.hist-arrow {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.hist-f  { color: var(--muted); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist-df { color: var(--text);  flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.empty-hist {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  padding: 20px;
+}
+
+/* Reglas quick ref */
+.reglas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.regla {
+  padding: 10px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.regla:hover {
+  border-color: rgba(0,229,192,0.3);
+  background: rgba(0,229,192,0.05);
+}
+
+.regla-name {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.regla-formula {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">Calculadora educativa</div>
+    <h1>Derivadas<br><em>directas</em></h1>
+    <div class="subtitle">// cálculo diferencial — paso a paso</div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="card">
+    <div class="card-label">Función f(x)</div>
+    <div class="input-wrap">
+      <span class="input-prefix">f =</span>
+      <input id="funcion" placeholder="x^3 + 4*x − sin(x)" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="btn" onclick="resolver()">Calcular derivada →</button>
+  </div>
+
+  <!-- SALIDA -->
+  <div class="card" id="salida">
+    <div class="info-inicial">
+      Ingresa una función para obtener f'(x).<br><br>
+      Ejemplos rápidos:<br><br>
+      <span class="ejemplo" onclick="usar('x^3 - 2*x + 1')">x³ − 2x + 1</span>
+      <span class="ejemplo" onclick="usar('sin(x) * cos(x)')">sin·cos</span>
+      <span class="ejemplo" onclick="usar('exp(x) + log(x)')">eˣ + ln x</span>
+      <span class="ejemplo" onclick="usar('x^4 / (x^2 + 1)')">x⁴/(x²+1)</span>
+      <span class="ejemplo" onclick="usar('sqrt(x) + tan(x)')">√x + tan x</span>
+    </div>
+  </div>
+
+  <!-- REGLAS DE REFERENCIA -->
+  <div class="card">
+    <div class="card-label">Reglas de derivación</div>
+    <div class="reglas-grid">
+      <div class="regla" onclick="usar('x^n')"><div class="regla-name">Potencia</div><div class="regla-formula">nxⁿ⁻¹</div></div>
+      <div class="regla" onclick="usar('sin(x)')"><div class="regla-name">Seno</div><div class="regla-formula">cos(x)</div></div>
+      <div class="regla" onclick="usar('cos(x)')"><div class="regla-name">Coseno</div><div class="regla-formula">-sin(x)</div></div>
+      <div class="regla" onclick="usar('tan(x)')"><div class="regla-name">Tangente</div><div class="regla-formula">sec²(x)</div></div>
+      <div class="regla" onclick="usar('exp(x)')"><div class="regla-name">Exponencial</div><div class="regla-formula">eˣ</div></div>
+      <div class="regla" onclick="usar('log(x)')"><div class="regla-name">Logaritmo</div><div class="regla-formula">1/x</div></div>
+      <div class="regla" onclick="usar('sqrt(x)')"><div class="regla-name">Raíz</div><div class="regla-formula">1/(2√x)</div></div>
+      <div class="regla" onclick="usar('asin(x)')"><div class="regla-name">Arcoseno</div><div class="regla-formula">1/√(1−x²)</div></div>
+    </div>
+  </div>
+
+  <!-- HISTORIAL -->
+  <div class="card">
+    <div class="card-label">Historial</div>
+    <div id="historial" class="historial-wrap">
+      <div class="empty-hist">— sin cálculos aún —</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let historial = [];
+
+function usar(v) {
+  document.getElementById('funcion').value = v;
+  document.getElementById('funcion').focus();
+}
+
+function actualizarHistorial() {
+  const el = document.getElementById('historial');
+  if (!historial.length) {
+    el.innerHTML = '<div class="empty-hist">— sin cálculos aún —</div>';
+    return;
+  }
+  el.innerHTML = historial.slice(0, 10).map(({f, df}) => `
+    <div class="hist-item">
+      <span class="hist-f">${f}</span>
+      <span class="hist-arrow">→</span>
+      <span class="hist-df">${df}</span>
+    </div>
+  `).join('');
+}
+
+function paso(n, titulo, desc, delay) {
+  return `
+    <div class="paso" style="animation-delay:${delay}s">
+      <div class="paso-num">${String(n).padStart(2,'0')}</div>
+      <div class="paso-body">
+        <div class="paso-titulo">${titulo}</div>
+        <div class="paso-desc">${desc}</div>
+      </div>
+    </div>
+  `;
+}
+
+// Descompone el nodo del AST en pasos con valores reales
+function generarPasos(node) {
+  const pasos = [];
+
+  function recorrer(n) {
+    if (!n) return;
+
+    // Suma / Resta: d/dx[A + B] → derivar cada término
+    if (n.type === 'OperatorNode' && (n.op === '+' || n.op === '-')) {
+      const izq = n.args[0].toString();
+      const der = n.args[1] ? n.args[1].toString() : null;
+      const dIzq = math.derivative(n.args[0], 'x').toString();
+      const dDer = n.args[1] ? math.derivative(n.args[1], 'x').toString() : null;
+      if (der) {
+        pasos.push(['Linealidad (suma/resta)',
+          `d/dx [${izq} ${n.op} ${der}] = ${dIzq} ${n.op} ${dDer}`]);
+      }
+      n.args.forEach(recorrer);
+      return;
+    }
+
+    // Producto: d/dx[A·B] = A'·B + A·B'
+    if (n.type === 'OperatorNode' && n.op === '*') {
+      const A = n.args[0].toString();
+      const B = n.args[1].toString();
+      const dA = math.derivative(n.args[0], 'x').toString();
+      const dB = math.derivative(n.args[1], 'x').toString();
+      pasos.push(['Regla del producto',
+        `d/dx [${A} · ${B}] = (${dA})·(${B}) + (${A})·(${dB})`]);
+      n.args.forEach(recorrer);
+      return;
+    }
+
+    // Cociente: d/dx[A/B] = (A'B - AB') / B²
+    if (n.type === 'OperatorNode' && n.op === '/') {
+      const A = n.args[0].toString();
+      const B = n.args[1].toString();
+      const dA = math.derivative(n.args[0], 'x').toString();
+      const dB = math.derivative(n.args[1], 'x').toString();
+      pasos.push(['Regla del cociente',
+        `d/dx [${A} / ${B}] = [(${dA})·(${B}) − (${A})·(${dB})] / (${B})²`]);
+      n.args.forEach(recorrer);
+      return;
+    }
+
+    // Potencia: d/dx[xⁿ] = n·xⁿ⁻¹
+    if (n.type === 'OperatorNode' && n.op === '^') {
+      const base = n.args[0].toString();
+      const exp  = n.args[1].toString();
+      const dr   = math.derivative(n, 'x').toString();
+      if (base === 'x' || /x/.test(base)) {
+        pasos.push(['Regla de la potencia',
+          `d/dx [${base}^${exp}] = ${dr}`]);
+      }
+      return;
+    }
+
+    // Funciones especiales
+    if (n.type === 'FunctionNode') {
+      const arg  = n.args[0].toString();
+      const dArg = math.derivative(n.args[0], 'x').toString();
+      const dr   = math.derivative(n, 'x').toString();
+      const chain = dArg !== '1' ? ` · (${dArg})  ← regla de la cadena` : '';
+
+      switch (n.name) {
+        case 'sin':
+          pasos.push(['Derivada de sin',
+            `d/dx [sin(${arg})] = cos(${arg})${chain} = ${dr}`]);
+          break;
+        case 'cos':
+          pasos.push(['Derivada de cos',
+            `d/dx [cos(${arg})] = −sin(${arg})${chain} = ${dr}`]);
+          break;
+        case 'tan':
+          pasos.push(['Derivada de tan',
+            `d/dx [tan(${arg})] = sec²(${arg})${chain} = ${dr}`]);
+          break;
+        case 'log': case 'ln':
+          pasos.push(['Derivada del logaritmo natural',
+            `d/dx [ln(${arg})] = 1/(${arg})${chain} = ${dr}`]);
+          break;
+        case 'log10':
+          pasos.push(['Derivada de log₁₀',
+            `d/dx [log₁₀(${arg})] = 1/(${arg}·ln10)${chain} = ${dr}`]);
+          break;
+        case 'exp':
+          pasos.push(['Derivada de eˣ',
+            `d/dx [e^(${arg})] = e^(${arg})${chain} = ${dr}`]);
+          break;
+        case 'sqrt':
+          pasos.push(['Derivada de raíz cuadrada',
+            `d/dx [√(${arg})] = 1 / (2·√(${arg}))${chain} = ${dr}`]);
+          break;
+        case 'asin':
+          pasos.push(['Derivada de arcsin',
+            `d/dx [arcsin(${arg})] = 1/√(1−(${arg})²)${chain} = ${dr}`]);
+          break;
+        case 'acos':
+          pasos.push(['Derivada de arccos',
+            `d/dx [arccos(${arg})] = −1/√(1−(${arg})²)${chain} = ${dr}`]);
+          break;
+        case 'atan':
+          pasos.push(['Derivada de arctan',
+            `d/dx [arctan(${arg})] = 1/(1+(${arg})²)${chain} = ${dr}`]);
+          break;
+      }
+      // seguir dentro del argumento si es compuesto
+      if (n.args[0].type !== 'SymbolNode') recorrer(n.args[0]);
+      return;
+    }
+
+    // Constante
+    if (n.type === 'ConstantNode') {
+      pasos.push(['Derivada de constante', `d/dx [${n.value}] = 0`]);
+      return;
+    }
+
+    // Nodo hoja (x) → derivada trivial
+    if (n.type === 'SymbolNode' && n.name === 'x') return;
+
+    // Cualquier otro nodo: recorrer hijos
+    if (n.args) n.args.forEach(recorrer);
+  }
+
+  recorrer(node);
+
+  // Eliminar duplicados manteniendo orden
+  const vistos = new Set();
+  return pasos.filter(([titulo, desc]) => {
+    const key = titulo + desc;
+    if (vistos.has(key)) return false;
+    vistos.add(key);
+    return true;
+  });
+}
+
+function resolver() {
+  const f = document.getElementById('funcion').value.trim();
+  const salida = document.getElementById('salida');
+
+  if (!f) {
+    salida.innerHTML = `<div class="error-wrap"><strong>⚠ Campo vacío</strong>Escribe una función, por ejemplo: <code>x^2 + 3*x</code></div>`;
+    return;
+  }
+
+  try {
+    const tree = math.parse(f);
+    const df   = math.derivative(tree, 'x').toString();
+    const pasos = generarPasos(tree);
+
+    let html = '<div class="pasos-titulo">Proceso de derivación</div>';
+    html += paso(1, 'Función recibida', `<code>f(x) = ${f}</code>`, 0);
+
+    if (pasos.length) {
+      pasos.forEach(([titulo, desc], i) => {
+        html += paso(i + 2, titulo, `<code>${desc}</code>`, (i + 1) * 0.08);
+      });
+      const n = pasos.length + 2;
+      html += paso(n, 'Resultado simplificado',
+        `<code>f′(x) = ${df}</code>`, (n - 1) * 0.08);
+    } else {
+      html += paso(2, 'Derivada directa', `<code>f′(x) = ${df}</code>`, 0.08);
+    }
+
+    html += `
+      <div class="resultado-wrap">
+        <div class="resultado-label">f ′(x) =</div>
+        <div class="resultado-valor">${df}</div>
+      </div>
+    `;
+
+    salida.innerHTML = html;
+    historial.unshift({ f, df });
+    actualizarHistorial();
+
+  } catch {
+    salida.innerHTML = `
+      <div class="error-wrap">
+        <strong>⚠ Expresión inválida</strong>
+        Verifica la sintaxis. Usa:<br>
+        <code>x^2</code> &nbsp;·&nbsp;
+        <code>sin(x)</code> &nbsp;·&nbsp;
+        <code>3*x + 1</code> &nbsp;·&nbsp;
+        <code>log(x)</code>
+      </div>
+    `;
+  }
+}
+
+document.getElementById('funcion').addEventListener('keydown', e => {
+  if (e.key === 'Enter') resolver();
+});
+</script>
+</body>
+</html>
